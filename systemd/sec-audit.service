@@ -3,6 +3,8 @@ Description=sec daemon for auditd
 
 [Service]
 ExecStart=/usr/bin/sec --input=/var/log/audit/audit.log --conf=/etc/sec.d/audit.sec --debug=4 --syslog=local0
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX
 
 [Install]
 WantedBy=multi-user.target
