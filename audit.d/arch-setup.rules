@@ -14,10 +14,10 @@
 -w /var/log/auth.log -p wa -k sudoaction
 
 # Collect kernel module loading and unloading.
--w /sbin/insmod -p x -k modules
--w /sbin/rmmod -p x -k modules
--w /sbin/modprobe -p x -k modules
--a always,exit -F arch=b64 -S init_module -S delete_module -k modules
+# insmod, rmmod and modprobe are symlinks to kmod, and it loads with
+# finit_module.
+-w /usr/bin/kmod -p x -k modules
+-a always,exit -F arch=b64 -S init_module -S finit_module -S delete_module -k modules
 
 # Record events that modify date and time information.
 -a always,exit -F arch=b64 -S adjtimex -S settimeofday -k time-change
