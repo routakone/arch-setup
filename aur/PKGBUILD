@@ -58,7 +58,6 @@ package() {
 
   mkdir -p "$pkgdir"/usr/bin
   install -D -m755 bin/* "$pkgdir"/usr/bin/
-  install -D -m711 sbin/* "$pkgdir"/usr/bin/
 
   mkdir -p "$pkgdir"/usr/local/bin
   install -D -m755 local/bin/* "$pkgdir"/usr/local/bin/
