@@ -71,7 +71,7 @@ package() {
   mkdir -m 755 "$pkgdir"/etc/audit "$pkgdir"/etc/audit/rules.d
   install -D -m644 audit.d/* "$pkgdir"/etc/audit/rules.d/
 
-  mkdir -m 700 "$pkgdir"/etc/sudoers.d
+  mkdir -m 750 "$pkgdir"/etc/sudoers.d
   install -m600 sudoers.d/* "$pkgdir"/etc/sudoers.d/
 
   install -d -m 755 "$pkgdir"/etc/security/limits.d
