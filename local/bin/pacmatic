@@ -1,12 +1,15 @@
 #!/bin/sh
 set -eu
 
-defaultnsinode=$(ls -Li /proc/1/ns/net | cut -d' ' -f1)
-mynsinode=$(ls -Li /proc/self/ns/net | cut -d' ' -f1)
-if [ "$defaultnsinode" != "$mynsinode" ]; then
-  # systemd hooks scripts require us to be in the default ns
-  echo 'need to be in the default network ns' >&2
-  exit 1
+# Only root can read the namespace of pid 1, and only root runs the hooks.
+if [ "$(id -u)" = 0 ]; then
+  defaultnsinode=$(ls -Li /proc/1/ns/net | cut -d' ' -f1)
+  mynsinode=$(ls -Li /proc/self/ns/net | cut -d' ' -f1)
+  if [ "$defaultnsinode" != "$mynsinode" ]; then
+    # systemd hooks scripts require us to be in the default ns
+    echo 'need to be in the default network ns' >&2
+    exit 1
+  fi
 fi
 pacman "$@"
 for arg; do
