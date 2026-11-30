@@ -6,6 +6,7 @@ After=basic.target
 ExecStart=/usr/lib/arch-setup/sec.sh
 SystemCallArchitectures=native
 RestrictAddressFamilies=AF_UNIX
+StateDirectory=sec-journal
 
 [Install]
 WantedBy=multi-user.target
