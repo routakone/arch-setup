@@ -1,6 +1,15 @@
 #!/bin/sh
 set -eu
 
+if [ $# != 1 ]; then
+  echo "usage: sharerepo <name>" >&2
+  exit 1
+fi
+if ! [ -d /srv/git ]; then
+  echo "/srv/git does not exist; create it first" >&2
+  exit 1
+fi
+
 name=${1%.git}.git
 cd /srv/git
 mkdir -m 770 "$name"
