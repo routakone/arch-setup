@@ -3,7 +3,7 @@ post_install() {
 For full operation:
   systemctl enable postfix smartd auditd
 
-  for t in aur myreflector; do
+  for t in aur myreflector paccache; do
     systemctl enable --now \$t.timer
   done
 
