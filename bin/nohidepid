@@ -20,6 +20,7 @@ if [ "$hasproc" != 1 ]; then
 fi
 
 user=$SUDO_USER
+group=$SUDO_GID
 unset SUDO_COMMAND SUDO_GID SUDO_UID USERNAME SUDO_USER
 
-exec /usr/bin/setpriv --regid "$user" --reuid "$user" --groups "$groups" -- "$@"
+exec /usr/bin/setpriv --regid "$group" --reuid "$user" --groups "$groups" -- "$@"
