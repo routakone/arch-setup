@@ -16,15 +16,6 @@ For full operation:
 
 Optionally, configure hidepid for /proc
 EOF
-
-if ! [ -f /etc/sec.d/suppress ]; then
-  touch /etc/sec.d/suppress
-  chmod 644  /etc/sec.d/suppress
-fi
-}
-
-post_upgrade() {
-  post_install "$1"
 }
 
 post_remove() {
