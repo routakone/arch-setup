@@ -15,7 +15,9 @@ Defaults!SUX_SUDO env_keep += "DISPLAY XAUTHORIZATION"
 
 builder ALL=(root) NOPASSWD: NOSETENV: /usr/bin/pacman, /usr/local/bin/pacmatic -U [!-]*
 
-# ensure these run on bash and not some interpreter affected by the dangerous variables
+# These keep the caller's environment, so the scripts run with bash -p, which
+# ignores the variables that change how the shell behaves, and call everything
+# by its full path.
 Defaults!/usr/bin/nohidepid, /usr/bin/hidepid !env_reset, !secure_path, !requiretty, closefrom_override, !use_pty, !pam_session, !set_logname, preserve_groups, closefrom=9000
 # env_delete-=PERL5LIB
 

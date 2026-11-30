@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash -p
 set -eu
 
 # disallow program to read all of /proc
