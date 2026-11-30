@@ -13,6 +13,8 @@ Cmnd_Alias SUX_SUDO = /usr/lib/arch-setup/sux_sudo *
 # sux passes the X cookie in XAUTHORIZATION
 Defaults!SUX_SUDO env_keep += "DISPLAY XAUTHORIZATION"
 
+# Installing a package runs its scripts as root, so this makes builder, and
+# every PKGBUILD it builds, equivalent to root. Review what aurmatic shows.
 builder ALL=(root) NOPASSWD: NOSETENV: /usr/bin/pacman, /usr/local/bin/pacmatic -U [!-]*
 
 # These keep the caller's environment, so the scripts run with bash -p, which
