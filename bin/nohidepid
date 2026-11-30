@@ -21,6 +21,6 @@ fi
 
 user=$SUDO_USER
 group=$SUDO_GID
-unset SUDO_COMMAND SUDO_GID SUDO_UID USERNAME SUDO_USER
+unset SUDO_COMMAND SUDO_GID SUDO_HOME SUDO_TTY SUDO_UID USERNAME SUDO_USER
 
 exec /usr/bin/setpriv --regid "$group" --reuid "$user" --groups "$groups" -- "$@"
