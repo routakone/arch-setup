@@ -11,6 +11,13 @@ cp aur/PKGBUILD PKGBUILD
 yay --build -i .
 ```
 
+# Suppressing known errors
+
+`sec-journal.service` mails every journal entry of priority error or higher to
+root. Entries matching a line of `/etc/sec.d/suppress` are skipped; each line is
+a Perl regular expression. That file is replaced on upgrade, so put local
+patterns in `/etc/sec.d/suppress.local`.
+
 # Sensors index creation
 
 ```
