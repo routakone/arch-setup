@@ -7,6 +7,8 @@ ExecStart=/usr/lib/arch-setup/sec.sh
 SystemCallArchitectures=native
 RestrictAddressFamilies=AF_UNIX
 StateDirectory=sec-journal
+# sec exits cleanly when journalctl goes away and its input ends
+Restart=always
 
 [Install]
 WantedBy=multi-user.target
