@@ -39,6 +39,12 @@ cd /tmp
 yay "$@"
 for arg; do
   case "$arg" in
+    --*)
+      ;;
+    -*S*[cgilpsw]*)
+      # a query, a cleanup or a download only: nothing was installed
+      break
+      ;;
     -*S*|-*Y*)
       pacdiff
       break
