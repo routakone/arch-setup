@@ -1,9 +1,7 @@
 #!/bin/bash
 set -eu
 
-# Should be run by as an unprivileged user who has
-# - sudo rights
-# - home dir
+# Must be run as root: runas switches to the builder user without sudo.
 
 
 #NOTE should be root owned but user readable
