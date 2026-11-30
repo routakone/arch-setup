@@ -21,7 +21,7 @@ backup=(
     etc/sec.d/crit.sec
     etc/security/limits.d/"$pkgname".user.conf
 )
-license=('Apache')
+license=('Apache-2.0')
 url="https://github.com/user827/arch-setup.git"
 #source=("$pkgname::git+$url?signed")
 source=("$pkgname::git+file://$PWD?signed")
