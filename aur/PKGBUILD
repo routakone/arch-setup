@@ -15,6 +15,7 @@ makedepends=(
 )
 optdepends=(
     edac-utils
+    'network-hardening: run nvim without network access'
 )
 backup=(
     etc/sec.d/crit.sec

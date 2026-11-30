@@ -1,2 +1,6 @@
 #!/bin/sh
-exec nj /usr/bin/nvim "$@"
+# Without network access when network-hardening is installed
+if command -v nj > /dev/null; then
+  exec nj /usr/bin/nvim "$@"
+fi
+exec /usr/bin/nvim "$@"
