@@ -3,8 +3,18 @@ set -eu
 
 . /usr/lib/shlib.sh
 
+err=$(mktemp)
+trap 'rm -f "$err"' 0
+
 #TODO sudo with a different shell gives permission denied
-out=$(aurmatic -Qu --devel) || exit 0
+ret=0
+out=$(aurmatic -Qu --devel 2> "$err") || ret=$?
+cat "$err" >&2
+# yay exits non-zero without a message when there is nothing to update, so a
+# message is what tells a failed check apart from that.
+if [ "$ret" != 0 ] && [ -s "$err" ]; then
+  exit "$ret"
+fi
 [ -n "$out" ] || exit 0
 notice_sd "Updates available!"
 
