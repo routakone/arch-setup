@@ -10,9 +10,6 @@
 -w /etc/sudoers -p wa -k sudoers
 -w /etc/sudoers.d/ -p wa -k sudoers
 
-# Collect system administration actions (sudolog).
--w /var/log/auth.log -p wa -k sudoaction
-
 # Collect kernel module loading and unloading.
 # insmod, rmmod and modprobe are symlinks to kmod, and it loads with
 # finit_module.
@@ -37,14 +34,11 @@
 -a exit,always -F arch=b64 -S sethostname -S setdomainname -k system-locale
 -a exit,always -F arch=b32 -S sethostname -S setdomainname -k system-locale
 -w /etc/issue -p wa -k system-locale
--w /etc/issue.net -p wa -k system-locale
 -w /etc/hosts -p wa -k system-locale
--w /etc/network -p wa -k system-locale
 
 # Collect login and logout events.
--w /var/log/faillog -p wa -k logins
--w /var/log/lastlog -p wa -k logins
--w /var/log/tallylog -p wa -k logins
+-w /run/faillock -p wa -k logins
+-w /var/lib/lastlog -p wa -k logins
 
 # Collec sessions initiation information
 -w /var/run/utmp -p wa -k session
