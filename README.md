@@ -3,11 +3,12 @@ Arch linux system settings in a package.
 # Install
 
 Install [shlib](https://github.com/user827/shlib) and
-[yay](https://aur.archlinux.org/packages/yay) first.
+[yay](https://aur.archlinux.org/packages/yay) first. The dependencies `sec` and
+`rasdaemon` are in the AUR, so build with yay, which fetches them:
 
 ```
 cp aur/PKGBUILD PKGBUILD
-makepkg --install --syncdeps
+yay --build -i .
 ```
 
 # Sensors index creation
