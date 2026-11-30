@@ -33,6 +33,20 @@ Reboot afterwards. The members of the `proc` group keep seeing every process.
 with it. Both call sudo themselves; `hidepid` is allowed for the `users` group
 without a password.
 
+# AUR build directory
+
+`aurup` builds as the `builder` user in `/var/cache/aurup/yay`. On btrfs the
+directory is created as a subvolume, which keeps it out of the snapshots of
+`/`. A directory left there by an earlier version of the package stays a
+directory. To replace it:
+
+```
+rm -r /var/cache/aurup/yay
+systemd-tmpfiles --create /usr/lib/tmpfiles.d/arch-setup.conf
+```
+
+Nothing empties the directory by itself: run `aurmatic -Sc` as root for that.
+
 # Sensors index creation
 
 ```

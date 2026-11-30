@@ -20,6 +20,21 @@ To hide the processes of other users in /proc, enable this and reboot:
 EOF
 }
 
+post_upgrade() {
+  local dir=/var/cache/aurup/yay
+
+  # tmpfiles.d makes the directory a subvolume only when creating it. The root
+  # of a subvolume has the inode number 256.
+  if [ -d "$dir" ] && [ "$(stat -f -c %T "$dir")" = btrfs ] \
+    && [ "$(stat -c %i /)" = 256 ] && [ "$(stat -c %i "$dir")" != 256 ]; then
+    cat <<EOF
+$dir is not a subvolume, so the snapshots of / include it. To replace it:
+  rm -r $dir
+  systemd-tmpfiles --create /usr/lib/tmpfiles.d/arch-setup.conf
+EOF
+  fi
+}
+
 post_remove() {
   echo groups and users not removed
 }
