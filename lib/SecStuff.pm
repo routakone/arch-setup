@@ -29,3 +29,5 @@ sub my_match {
   my ( $line ) = @_;
   return $line =~ m/$regex/;
 }
+
+1;
