@@ -38,12 +38,10 @@ fi
 sux_tmpfile=$(mktemp --tmpdir sux.XXXXXXXXXX)
 if [ "$sux_untrusted" = untrusted ]; then
   echo "Creating an untrusted cookie (timeout $timeout)"
-  xauth -f "$sux_tmpfile" generate "$DISPLAY" . "$sux_untrusted" timeout "$timeout"
 else
   echo "Allowing clients to screencap display (timeout $timeout)"
-  xauth -f "$sux_tmpfile" generate "$DISPLAY" . "$sux_untrusted" timeout "$timeout"
-  #sux_xauth_nextract=$(xauth nextract - "$DISPLAY")
 fi
+xauth -f "$sux_tmpfile" generate "$DISPLAY" . "$sux_untrusted" timeout "$timeout"
 XAUTHORIZATION=$(xauth -f "$sux_tmpfile" list "$DISPLAY")
 rm "$sux_tmpfile"
 # Hand the cookie over in the environment: a command line is visible to every
