@@ -20,7 +20,7 @@ builder ALL=(root) NOPASSWD: NOSETENV: /usr/bin/pacman, /usr/local/bin/pacmatic 
 # These keep the caller's environment, so the scripts run with bash -p, which
 # ignores the variables that change how the shell behaves, and call everything
 # by its full path.
-Defaults!/usr/bin/nohidepid, /usr/bin/hidepid !env_reset, !secure_path, !requiretty, closefrom_override, !use_pty, !pam_session, !set_logname, preserve_groups, closefrom=9000
+Defaults!/usr/lib/arch-setup/nohidepid_sudo, /usr/lib/arch-setup/hidepid_sudo !env_reset, !secure_path, !requiretty, closefrom_override, !use_pty, !pam_session, !set_logname, preserve_groups, closefrom=9000
 # env_delete-=PERL5LIB
 
-%users ALL=(root) NOPASSWD: /usr/bin/hidepid
+%users ALL=(root) NOPASSWD: /usr/lib/arch-setup/hidepid_sudo

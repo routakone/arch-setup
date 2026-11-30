@@ -1,21 +1,13 @@
-#!/bin/bash -p
+#!/bin/sh
 set -eu
 
-# disallow program to read all of /proc
+# Run a program that sees only its own user's processes in /proc, even when
+# the caller is in the proc group.
 
-groups=
-for g in $(/usr/bin/groups); do
-  [ "$g" = root ] && continue
-  [ "$g" = proc ] && continue
-  if [ -n "$groups" ]; then
-    groups=$groups,$g
-  else
-    groups=$g
-  fi
-done
+if [ "$(id -u)" = 0 ]; then
+  echo "hidepid: root sees every process anyway; run this without sudo" >&2
+  exit 1
+fi
 
-user=$SUDO_USER
-group=$SUDO_GID
-unset SUDO_COMMAND SUDO_GID SUDO_HOME SUDO_TTY SUDO_UID USERNAME SUDO_USER
-
-exec /usr/bin/setpriv --regid "$group" --reuid "$user" --groups "$groups" -- "$@"
+# need fullpath for sudo configs to apply
+exec /usr/bin/sudo /usr/lib/arch-setup/hidepid_sudo "$@"

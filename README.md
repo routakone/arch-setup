@@ -29,6 +29,9 @@ gpasswd -a USER proc
 ```
 
 Reboot afterwards. The members of the `proc` group keep seeing every process.
+`hidepid COMMAND` runs a command without that group and `nohidepid COMMAND`
+with it. Both call sudo themselves; `hidepid` is allowed for the `users` group
+without a password.
 
 # Sensors index creation
 
