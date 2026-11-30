@@ -14,7 +14,9 @@ For full operation:
 
   etckeeper init
 
-Optionally, configure hidepid for /proc
+To hide the processes of other users in /proc, enable this and reboot:
+  systemctl enable proc-hidepid.service
+  gpasswd -a USER proc # for each user who should still see every process
 EOF
 }
 

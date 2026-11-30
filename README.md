@@ -18,6 +18,18 @@ root. Entries matching a line of `/etc/sec.d/suppress` are skipped; each line is
 a Perl regular expression. That file is replaced on upgrade, so put local
 patterns in `/etc/sec.d/suppress.local`.
 
+# Hiding the processes of other users
+
+`proc-hidepid.service` remounts `/proc` with `hidepid=2,gid=proc`, after which a
+user sees only their own processes. It is not enabled by default:
+
+```
+systemctl enable proc-hidepid.service
+gpasswd -a USER proc
+```
+
+Reboot afterwards. The members of the `proc` group keep seeing every process.
+
 # Sensors index creation
 
 ```

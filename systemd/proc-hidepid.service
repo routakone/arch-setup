@@ -1,0 +1,17 @@
+[Unit]
+Description=Hide the processes of other users in /proc
+Documentation=man:proc(5)
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Members of the proc group keep seeing every process; hidepid and nohidepid
+# drop and add that group for one command.
+ExecStart=/usr/bin/mount -o remount,nosuid,nodev,noexec,hidepid=2,gid=proc /proc
+ExecStop=/usr/bin/mount -o remount,nosuid,nodev,noexec,hidepid=0 /proc
+
+[Install]
+WantedBy=sysinit.target
