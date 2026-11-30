@@ -8,7 +8,7 @@ arch=('any')
 depends=(
     yay shlib pacman-contrib reflector smtp-forwarder s-nail
     lsof audit smartmontools etckeeper sec lm_sensors rrdtool lighttpd
-    rasdaemon sysstat man htop man-pages xf86-input-evdev
+    rasdaemon sysstat man htop man-pages xf86-input-evdev sudo
 )
 makedepends=(
     git
@@ -16,6 +16,10 @@ makedepends=(
 optdepends=(
     edac-utils
     'network-hardening: run nvim without network access'
+    'git: git-local-daemon and sharerepo'
+    'xorg-xauth: sux and suxp'
+    'zsh: myip'
+    'mpv: the xsecurelock saver'
 )
 backup=(
     etc/sec.d/crit.sec
