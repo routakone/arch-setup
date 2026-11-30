@@ -35,4 +35,6 @@ while true; do
         -- \
         "$image"
   fi
+  # mpv only returns when it fails; do not spin
+  sleep 1
 done
