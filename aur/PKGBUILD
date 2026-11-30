@@ -58,6 +58,9 @@ package() {
   mkdir -p "$pkgdir"/usr/lib/sysusers.d
   install -D -m644 sysusers.d/* "$pkgdir"/usr/lib/sysusers.d/
 
+  mkdir -p "$pkgdir"/usr/lib/tmpfiles.d
+  install -D -m644 tmpfiles.d/* "$pkgdir"/usr/lib/tmpfiles.d/
+
   mkdir -p "$pkgdir"/usr/lib/xsecurelock
   install -D -m755 xsecurelock/* "$pkgdir"/usr/lib/xsecurelock/
 
@@ -102,9 +105,9 @@ package() {
   mkdir -m755 "$pkgdir"/var/log
   mkdir -m755 "$pkgdir"/var/log/aurup
   chown "${builder_uid}:$builder_gid" "$pkgdir"/var/log/aurup
+  # tmpfiles.d creates yay under it, as a subvolume where it can
   mkdir -m755 "$pkgdir"/var/cache/aurup
-  mkdir -m755 "$pkgdir"/var/cache/aurup/yay
-  chown -R "${builder_uid}:$builder_gid" "$pkgdir"/var/cache/aurup
+  chown "${builder_uid}:$builder_gid" "$pkgdir"/var/cache/aurup
 
   mkdir -m755 "$pkgdir"/srv "$pkgdir"/srv/myhttp "$pkgdir"/srv/myhttp/sensord
   chown 33:33 "$pkgdir"/srv/myhttp/sensord
