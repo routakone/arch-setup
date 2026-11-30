@@ -13,8 +13,10 @@ cleanup() {
 
 trap cleanup 0
 
-#NOTE May get stuck
-list=$(runas builder reflector --age 11 --protocol https --fastest 4 --sort score)
+# --fastest downloads a database from every mirror left after the filters.
+# Without --score that is every https mirror in the world, which takes longer
+# than the service's timeout.
+list=$(runas builder reflector --age 11 --protocol https --score 30 --fastest 4 --sort score)
 test -z "$list" && echo No list >&2 && exit 1
 
 count=0
