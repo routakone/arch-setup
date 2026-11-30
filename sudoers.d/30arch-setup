@@ -10,7 +10,8 @@ Defaults        secure_path="/usr/local/bin:/usr/bin"
 #Defaults>root !use_pty
 
 Cmnd_Alias SUX_SUDO = /usr/lib/arch-setup/sux_sudo *
-Defaults!SUX_SUDO env_keep += DISPLAY
+# sux passes the X cookie in XAUTHORIZATION
+Defaults!SUX_SUDO env_keep += "DISPLAY XAUTHORIZATION"
 
 builder ALL=(root) NOPASSWD: NOSETENV: /usr/bin/pacman, /usr/local/bin/pacmatic -U [!-]*
 

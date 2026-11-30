@@ -46,14 +46,15 @@ else
 fi
 XAUTHORIZATION=$(xauth -f "$sux_tmpfile" list "$DISPLAY")
 rm "$sux_tmpfile"
-#export XAUTHORIZATION
-
-
+# Hand the cookie over in the environment: a command line is visible to every
+# user for as long as sudo runs. The Defaults line in
+# /etc/sudoers.d/30arch-setup lets it through.
+export XAUTHORIZATION
 
 # Sudo might preserve XAUTHORITY which is a problem with unprivileged user
-#unset XAUTHORITY
+unset XAUTHORITY
 
 if [ "$#" = 0 ]; then
   set -- "$(getent passwd "$sux_user" | cut -d: -f7)"
 fi
-exec sudo -Au "$sux_user" $sux_login -- env -u XAUTHORITY XAUTHORIZATION="$XAUTHORIZATION" /usr/lib/arch-setup/sux_sudo -- "$@"
+exec sudo -Au "$sux_user" $sux_login -- /usr/lib/arch-setup/sux_sudo -- "$@"
