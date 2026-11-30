@@ -34,3 +34,8 @@ pacmatic -S mesa vulkan-radeon xf86-video-amdgpu libva-mesa-driver mesa-vdpau
 Make sure amdvlk is not installed
 [amdvlk black bars gtk
 4](https://www.reddit.com/r/gnome/comments/1fsf6wz/thick_black_borders_around_some_windows/)
+
+# License
+
+Apache-2.0, see `LICENSE`. `bin/myip` comes from grml and is licensed under the
+GPL v2.
