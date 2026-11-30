@@ -6,6 +6,7 @@ NL='
 
 cleanup() {
   err=$?
+  [ -z "${cache:-}" ] || rm -rf "$cache"
   if [ $err != 0 ]; then
     printf %s\\n "Terminated on error $err" >&2
   fi
@@ -13,10 +14,15 @@ cleanup() {
 
 trap cleanup 0
 
+# builder may run pacman as root, so nobody is the unprivileged user here.
+# It has no home to keep reflector's cache in.
+cache=$(mktemp -d)
+chown nobody: "$cache"
+
 # --fastest downloads a database from every mirror left after the filters.
 # Without --score that is every https mirror in the world, which takes longer
 # than the service's timeout.
-list=$(runas builder reflector --age 11 --protocol https --score 30 --fastest 4 --sort score)
+list=$(XDG_CACHE_HOME=$cache runas nobody reflector --age 11 --protocol https --score 30 --fastest 4 --sort score)
 test -z "$list" && echo No list >&2 && exit 1
 
 count=0
