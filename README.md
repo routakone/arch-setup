@@ -7,7 +7,6 @@ Install [shlib](https://github.com/user827/shlib) and
 `rasdaemon` are in the AUR, so build with yay, which fetches them:
 
 ```
-cp aur/PKGBUILD PKGBUILD
 yay --build -i .
 ```
 

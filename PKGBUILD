@@ -1,7 +1,8 @@
 # Maintainer: me
 
 pkgname=arch-setup
-pkgver=1.0.0.r46.g1ee5048
+# Taken from the checkout. With no pkgver() makepkg leaves this file alone
+pkgver=$(git describe | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g')
 pkgrel=1
 pkgdesc='A collection of Arch linux system settings'
 arch=('any')
@@ -27,17 +28,11 @@ backup=(
 )
 license=('Apache-2.0' 'GPL-2.0-only') # GPL: bin/myip
 url="https://github.com/user827/arch-setup.git"
-#source=("$pkgname::git+$url?signed")
-source=("$pkgname::git+file://$PWD?signed")
+source=("$pkgname::git+file://$PWD#commit=$(git rev-parse HEAD)?signed")
 validpgpkeys=(D47AF080A89B17BA083053B68DFE60B7327D52D6) # user827
 sha256sums=(SKIP)
 
 install=$pkgname.install
-
-pkgver() {
-  cd "$pkgname"
-  git describe | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
-}
 
 package() {
   builder_uid=944
