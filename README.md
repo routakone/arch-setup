@@ -46,6 +46,39 @@ systemd-tmpfiles --create /usr/lib/tmpfiles.d/arch-setup.conf
 
 Nothing empties the directory by itself: run `aurmatic -Sc` as root for that.
 
+# Suspend at the login screen
+
+The GDM login screen suspends the machine after 15 minutes without input, also
+while the machine is in use over ssh. The login screen has settings of its own,
+so the power settings of a user do not change this, and the package leaves it
+as it is. To turn it off, create `/etc/dconf/profile/gdm`, which replaces the
+profile gdm ships and adds a system database to it:
+
+```
+user-db:user
+system-db:gdm
+file-db:/usr/share/gdm/greeter-dconf-defaults
+```
+
+and `/etc/dconf/db/gdm.d/00-no-suspend`:
+
+```
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-type='nothing'
+```
+
+On battery the key is `sleep-inactive-battery-type`. Then build the database
+and check that the login screen sees the setting:
+
+```
+dconf update
+DCONF_PROFILE=gdm gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type
+```
+
+A login screen that is already running keeps the old setting. It starts anew
+when a user logs out; when nobody is logged in, restart it with
+`systemctl restart gdm`, which ends every graphical session.
+
 # Sensors index creation
 
 ```
