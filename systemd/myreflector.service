@@ -2,8 +2,16 @@
 Description=Update pacman mirrorlist
 Wants=network-online.target
 After=network-online.target nss-lookup.target
+# Give up after five tries. The interval has to cover them all, timeouts
+# included.
+StartLimitIntervalSec=1h
+StartLimitBurst=5
 
 [Service]
 Type=oneshot
+# network-online.target stays reached over a suspend, so a run the timer
+# catches up on at resume starts before the network is back.
+Restart=on-failure
+RestartSec=1min
 ExecStart=/usr/lib/arch-setup/reflector
 TimeoutStartSec=10m
