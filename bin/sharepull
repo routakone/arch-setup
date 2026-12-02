@@ -1,0 +1,96 @@
+#!/bin/sh
+set -eu
+
+# Show what a branch of the remote `local` has on top of origin and check it
+# out for sharepush. Without a branch it is the only one which has something
+# new. The target is the branch of origin the work is for, its default branch
+# when not given.
+
+usage() {
+  echo "usage: sharepull [<branch> [<target>]]" >&2
+  exit 1
+}
+
+case "${1:-}" in
+  -*) usage ;;
+esac
+[ $# -le 2 ] || usage
+
+git fetch --prune local
+git fetch origin
+
+if [ $# = 2 ]; then
+  target=$2
+else
+  target=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD) || {
+    echo "origin has no default branch; give the target or run:" >&2
+    echo "  git remote set-head origin --auto" >&2
+    exit 1
+  }
+  target=${target#origin/}
+fi
+if ! git rev-parse --verify --quiet "origin/$target^{commit}" > /dev/null; then
+  echo "origin has no branch $target" >&2
+  exit 1
+fi
+
+if [ $# -ge 1 ]; then
+  branch=$1
+else
+  # The commits which origin already has signed are not new, even when the
+  # branch still has them unsigned.
+  branch=$(
+    git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/local |
+      while read -r name; do
+        [ "$name" != HEAD ] || continue
+        if git cherry "origin/$target" "local/$name" | grep -q '^+'; then
+          echo "$name"
+        fi
+      done
+  )
+  case "$branch" in
+    '')
+      echo "local has nothing new for $target"
+      exit 0
+      ;;
+    *'
+'*)
+      echo "more than one branch of local has something new, give one of them:" >&2
+      echo "$branch" | sed 's/^/  /' >&2
+      exit 1
+      ;;
+  esac
+fi
+if ! git rev-parse --verify --quiet "local/$branch^{commit}" > /dev/null; then
+  echo "local has no branch $branch" >&2
+  exit 1
+fi
+
+# Like the rebase of sharepush, this leaves out the commits which origin
+# already has with another hash.
+new_commits() {
+  git "$@" --cherry-pick --right-only "origin/$target...local/$branch"
+}
+if [ "$(new_commits rev-list --count)" = 0 ]; then
+  echo "local/$branch has nothing new for $target"
+  exit 0
+fi
+
+new_commits log --stat -p
+new_commits --no-pager log --format='%h %s'
+printf 'Check out local/%s? [y/N] ' "$branch"
+read -r answer || answer=
+[ "$answer" = y ] || exit 1
+
+if [ "$branch" != "$target" ] && ! git show-ref --verify --quiet "refs/heads/$branch"; then
+  # Not tracked: the signed commits never get to the branch of local, and
+  # sharepush could not remove a branch which is not in what it tracks.
+  git switch --no-track -c "$branch" "local/$branch"
+else
+  git switch "$branch"
+  if ! git merge --ff-only "local/$branch"; then
+    echo "the branch $branch here has other commits than local/$branch" >&2
+    exit 1
+  fi
+fi
+echo "Sign and push it with sharepush."

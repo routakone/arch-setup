@@ -1,0 +1,65 @@
+#!/bin/sh
+set -eu
+
+# Sign the commits which the checked out branch has on top of origin and push
+# them to the target branch of origin, its default branch when not given. With
+# -b they are pushed as a branch of their own.
+
+usage() {
+  echo "usage: sharepush [-b] [<target>]" >&2
+  exit 1
+}
+
+own=
+case "${1:-}" in
+  -b)
+    own=1
+    shift
+    ;;
+  -*) usage ;;
+esac
+[ $# -le 1 ] || usage
+
+branch=$(git symbolic-ref --quiet --short HEAD) || {
+  echo "no branch is checked out" >&2
+  exit 1
+}
+
+git fetch origin
+
+if [ $# = 1 ]; then
+  target=$1
+else
+  target=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD) || {
+    echo "origin has no default branch; give the target or run:" >&2
+    echo "  git remote set-head origin --auto" >&2
+    exit 1
+  }
+  target=${target#origin/}
+fi
+if ! git rev-parse --verify --quiet "origin/$target^{commit}" > /dev/null; then
+  echo "origin has no branch $target" >&2
+  exit 1
+fi
+
+if [ "$(git rev-list --count "origin/$target..HEAD")" = 0 ]; then
+  echo "$branch has nothing new for $target"
+  exit 0
+fi
+
+# Every commit is made again, so that each of them gets signed.
+git rebase --force-rebase -S "origin/$target"
+
+if [ -n "$own" ]; then
+  git push origin "refs/heads/$branch:refs/heads/$branch"
+  exit 0
+fi
+
+if [ "$branch" != "$target" ]; then
+  git switch "$target"
+  git merge --ff-only "$branch"
+fi
+git push origin "refs/heads/$target:refs/heads/$target"
+if [ "$branch" != "$target" ]; then
+  git branch -d "$branch"
+fi

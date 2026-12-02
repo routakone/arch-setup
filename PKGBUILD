@@ -17,7 +17,7 @@ makedepends=(
 optdepends=(
     edac-utils
     'network-hardening: run nvim without network access'
-    'git: git-local-daemon and sharerepo'
+    'git: git-local-daemon, sharerepo, sharepull and sharepush'
     'xorg-xauth: sux and suxp'
     'zsh: myip'
     'mpv: the xsecurelock saver'
