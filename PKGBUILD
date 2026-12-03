@@ -27,9 +27,9 @@ backup=(
     etc/security/limits.d/"$pkgname".user.conf
 )
 license=('Apache-2.0' 'GPL-2.0-only') # GPL: bin/myip
-url="https://github.com/user827/arch-setup.git"
+url="https://github.com/routakone/arch-setup.git"
 source=("$pkgname::git+file://$PWD#commit=$(git rev-parse HEAD)?signed")
-validpgpkeys=(D47AF080A89B17BA083053B68DFE60B7327D52D6) # user827
+validpgpkeys=(D47AF080A89B17BA083053B68DFE60B7327D52D6) # routakone
 sha256sums=(SKIP)
 
 install=$pkgname.install

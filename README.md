@@ -2,7 +2,7 @@ Arch linux system settings in a package.
 
 # Install
 
-Install [shlib](https://github.com/user827/shlib) and
+Install [shlib](https://github.com/routakone/shlib) and
 [yay](https://aur.archlinux.org/packages/yay) first. The dependencies `sec` and
 `rasdaemon` are in the AUR, so build with yay, which fetches them:
 
