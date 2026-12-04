@@ -19,19 +19,29 @@ trap cleanup 0
 cache=$(mktemp -d)
 chown nobody: "$cache"
 
-# --fastest downloads a database from every mirror left after the filters.
-# Without --score that is every https mirror in the world, which takes longer
-# than the service's timeout.
-list=$(XDG_CACHE_HOME=$cache runas nobody reflector --age 11 --protocol https --score 30 --fastest 4 --sort score)
+# Every mirror left after the filters gets rated below. Without --score that
+# is every https mirror in the world, which takes longer than the service's
+# timeout.
+list=$(XDG_CACHE_HOME=$cache runas nobody reflector --age 11 --protocol https --score 30)
 test -z "$list" && echo No list >&2 && exit 1
 
+# reflector's --fastest times a download of extra.db. A CDN in front of a
+# mirror always has that file cached, so a slow mirror behind one rates among
+# the fastest while its packages crawl. A query string nobody has asked for
+# before makes the CDN fetch the file from the mirror itself.
+nonce=$(date +%s)$$
 count=0
-tosort=
+rated=
 while read -r line; do
   case "$line" in
     "Server = "*)
-      tosort=${tosort:+$tosort$NL}$line
-      [ $((count += 1)) -eq 3 ] && break
+      url=${line#Server = }
+      url="${url%\$repo/os/\$arch}extra/os/x86_64/extra.db?$nonce"
+      # A mirror that fails or runs out of time is left out.
+      if speed=$(runas nobody curl -sf -m 5 -o /dev/null -w '%{speed_download}' "$url" < /dev/null); then
+        rated="${rated:+$rated$NL}$speed $line"
+        count=$((count + 1))
+      fi
       ;;
     *)
       ;;
@@ -40,14 +50,17 @@ done <<EOF
 $list
 EOF
 
+[ "$count" -ge 3 ] || exit 1
+
+tosort=$(sort -rn <<EOF | head -n 3 | cut -d ' ' -f 2-
+$rated
+EOF
+)
+
 buf=$(runas nobody sort -R <<EOF
 $tosort
 EOF
 )
 
-if [ "$count" -ge 3 ]; then
-  printf %s\\n "$buf" > /etc/pacman.d/mirrorlist
-  #pacman -Syy > /dev/null #might fail if running already
-else
-  exit 1
-fi
+printf %s\\n "$buf" > /etc/pacman.d/mirrorlist
+#pacman -Syy > /dev/null #might fail if running already
