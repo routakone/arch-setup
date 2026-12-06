@@ -10,11 +10,28 @@ Install [shlib](https://github.com/routakone/shlib) and
 yay --build -i .
 ```
 
-# Suppressing known errors
+# Telling the users of errors
 
-`sec-journal.service` mails every journal entry of priority error or higher to
-root. Entries matching a line of `/etc/sec.d/suppress` are skipped; each line is
-a Perl regular expression. That file is replaced on upgrade, so put local
+`sec-journal.service` watches the journal for entries of priority error or
+higher, `sec-journal-warn.service` for memory errors and `sec-audit.service`
+for AppArmor denials. What they find goes to `/var/lib/syswatch/events`, which
+the `users` group can read: the time and the kind of the event, like `System
+error`, and never the logged line. So a user who may not read the journal
+learns that there is something to look at, and no more.
+
+- On the desktop `syswatch.service` of the user shows the events as
+  notifications, also the ones that came when the user was not logged in.
+  Enable it for everyone with `systemctl --global enable syswatch.service`; it
+  starts at the next login.
+- In a terminal `syswatch` prints the events not seen yet and takes them as
+  seen. `syswatch --count` prints their number, for a status line.
+
+`aur.service` adds an event when there are updates.
+
+## Suppressing known errors
+
+Entries matching a line of `/etc/sec.d/suppress` are skipped; each line is a
+Perl regular expression. That file is replaced on upgrade, so put local
 patterns in `/etc/sec.d/suppress.local`.
 
 # Hiding the processes of other users

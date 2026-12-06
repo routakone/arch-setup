@@ -1,0 +1,108 @@
+#!/bin/sh
+# The events of the system that the users are told of: what sec finds in the
+# logs, by the desc of its rule, and what the scripts of this package add. Only
+# the kind of an event and never a logged line: those who are told may not be
+# allowed to read the journal. The users group can read the events.
+set -eu
+
+events=/var/lib/syswatch/events
+state=${XDG_STATE_HOME:-$HOME/.local/state}/syswatch
+tab=$(printf '\t')
+
+usage() {
+  cat <<EOF
+usage: syswatch            print the events not seen yet and take them as seen
+       syswatch --all      print every event
+       syswatch --count    print how many are not seen yet, e.g. for a status line
+       syswatch --notify   show the events as desktop notifications as they come,
+                           as syswatch.service of the user does
+       syswatch --add TEXT add an event, as root
+EOF
+}
+
+total() {
+  wc -l < "$events"
+}
+
+# How many of the $1 events are seen.
+seen() {
+  n=$(cat "$state/seen" 2> /dev/null) || n=0
+  case "$n" in
+    ''|*[!0-9]*) n=0 ;;
+  esac
+  # the file was started anew
+  [ "$n" -le "$1" ] || n=0
+  echo "$n"
+}
+
+set_seen() {
+  mkdir -p "$state"
+  echo "$1" > "$state/seen.new"
+  mv "$state/seen.new" "$state/seen"
+}
+
+# The events after the first $1, up to the $2th.
+lines() {
+  tail -n "+$(($1 + 1))" "$events" | head -n "$(($2 - $1))" | tr '\t' ' '
+}
+
+# Fails when the notification could not be shown: the events stay not seen.
+notify_unseen() {
+  t=$(total)
+  s=$(seen "$t")
+  [ "$t" -gt "$s" ] || return 0
+  # Until something is there to show notifications, e.g. the window manager.
+  gdbus wait --session org.freedesktop.Notifications || return 1
+  # Meanwhile more may have come, and all may have been read in a terminal.
+  t=$(total)
+  s=$(seen "$t")
+  [ "$t" -gt "$s" ] || return 0
+  # the body is markup
+  body=$(lines "$s" "$t" | tail -n 10 | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+  if [ "$((t - s))" = 1 ]; then
+    line=$(tail -n "+$t" "$events" | head -n 1)
+    notify-send -a 'System watch' -u critical -t 10000 -- "${line#*"$tab"}" "${line%%"$tab"*}" || return 1
+  else
+    [ "$((t - s))" -le 10 ] || body="...
+$body"
+    notify-send -a 'System watch' -u critical -- "System events: $((t - s))" "$body" || return 1
+  fi
+  set_seen "$t"
+}
+
+case "${1-}" in
+  '')
+    t=$(total)
+    s=$(seen "$t")
+    lines "$s" "$t"
+    [ "$t" = "$s" ] || set_seen "$t"
+    ;;
+  --all)
+    tr '\t' ' ' < "$events"
+    ;;
+  --count)
+    t=$(total 2> /dev/null) || t=0
+    echo "$((t - $(seen "$t")))"
+    ;;
+  --notify)
+    # The last line that is there starts the first look, the ones that come
+    # the next ones.
+    tail -n 1 -F "$events" | while IFS= read -r _; do
+      until notify_unseen; do
+        sleep 60
+      done
+    done
+    ;;
+  --add)
+    [ $# = 2 ] || { usage >&2; exit 2; }
+    # the time as sec writes it
+    printf '%s\t%s\n' "$(LC_ALL=C date '+%a %b %e %T %Y')" "$(printf %s "$2" | tr '\t\n' '  ')" >> "$events"
+    ;;
+  -h|--help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

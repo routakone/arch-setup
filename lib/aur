@@ -19,3 +19,5 @@ fi
 notice_sd "Updates available!"
 
 printf '%s\n\n%s\n' 'Subject: Aur updates available' "$out" | sendmail root
+# the users are told that there are some, the mail says which
+/usr/bin/syswatch --add 'AUR updates available'

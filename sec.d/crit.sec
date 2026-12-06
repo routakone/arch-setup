@@ -1,3 +1,7 @@
+# The users are told of what is found here with the desc of the rule, see
+# syswatch. Not everyone who is told may read the journal, so a desc must not
+# have anything of the line that matched.
+
 type=Single
 ptype=SubStr
 pattern=SEC_STARTUP
@@ -18,7 +22,7 @@ type=EventGroup
 ptype=RegExp
 pattern= .+\[([0-9]+)\]: pam_unix\(.+:auth\): conversation failed
 context=!SUPPRESS_AUTH
-count=create GOTCONV_$1 1; pipe '%t: $0' /usr/bin/mail -S mime-encoding=8bit -n -s "sec: %s" root
+count=create GOTCONV_$1 1; write /var/lib/syswatch/events %t%.tab%s
 desc=Authentication error
 action=create SUPPRESS_AUTH
 thresh=4
@@ -44,20 +48,20 @@ pattern= .+\[([0-9]+)\]:\s+\w+ : \d+ incorrect password attempt
 context=GOTCONV_$1
 desc=suppress_auth3
 
-# The first error is mailed at once. The ones that follow within 30 seconds
-# are collected and mailed together when that time is up.
+# The first error is told of at once. Of the ones that follow within 30 seconds
+# only their number is, when that time is up.
 type=Single
 context=!SEC_INTERNAL_EVENT && !ERROR_BURST
 ptype=RegExp
 pattern=.*
 desc=System error
-action=create ERROR_BURST 30 ( report ERROR_BURST /usr/bin/mail -S mime-encoding=8bit -n -s "sec: System errors that followed" root ); \
-       pipe '%t: $0' /usr/bin/mail -S mime-encoding=8bit -n -s "sec: %s" root
+action=create ERROR_BURST 30 ( getsize %n ERROR_BURST; \
+         if %n ( write /var/lib/syswatch/events %t%.tab%n more system errors ) ); \
+       write /var/lib/syswatch/events %t%.tab%s
 
 type=Single
 context=!SEC_INTERNAL_EVENT && ERROR_BURST
 ptype=RegExp
 pattern=.*
 desc=System error in the same burst
-action=add ERROR_BURST %t: $0
-
+action=add ERROR_BURST x

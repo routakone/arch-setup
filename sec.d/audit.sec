@@ -3,4 +3,4 @@ ptype=SubStr
 pattern=apparmor="DENIED"
 window=30
 desc=Apparmor denied
-action=pipe '%t: $0' /usr/bin/mail -S mime-encoding=8bit -n -s "sec: %s" root
+action=write /var/lib/syswatch/events %t%.tab%s

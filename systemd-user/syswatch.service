@@ -1,0 +1,14 @@
+[Unit]
+Description=Show the events of the system as notifications
+Documentation=file:///usr/bin/syswatch
+ConditionGroup=users
+ConditionPathExists=/var/lib/syswatch/events
+
+[Service]
+# Waits for something that shows notifications, so it can start at any login.
+ExecStart=/usr/bin/syswatch --notify
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target

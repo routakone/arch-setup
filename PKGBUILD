@@ -9,7 +9,7 @@ arch=('any')
 depends=(
     yay shlib pacman-contrib reflector smtp-forwarder s-nail
     lsof audit smartmontools etckeeper sec lm_sensors rrdtool lighttpd
-    rasdaemon sysstat man htop man-pages xf86-input-evdev sudo
+    rasdaemon sysstat man htop man-pages xf86-input-evdev sudo libnotify
 )
 makedepends=(
     git
@@ -49,6 +49,7 @@ package() {
   mkdir -p "$pkgdir"/usr/lib/systemd/system
   #install -D -m644 systemd/* "$pkgdir"/usr/lib/systemd/system/
   (cd systemd && find -type f -exec install -m644 -D '{}' "$pkgdir"/usr/lib/systemd/system/'{}' \; )
+  install -D -m644 -t "$pkgdir"/usr/lib/systemd/user systemd-user/*
 
   mkdir -p "$pkgdir"/usr/lib/sysusers.d
   install -D -m644 sysusers.d/* "$pkgdir"/usr/lib/sysusers.d/
