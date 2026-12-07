@@ -6,7 +6,6 @@
 set -eu
 
 events=/var/lib/syswatch/events
-state=${XDG_STATE_HOME:-$HOME/.local/state}/syswatch
 tab=$(printf '\t')
 
 usage() {
@@ -22,6 +21,12 @@ EOF
 
 total() {
   wc -l < "$events"
+}
+
+# Where the user keeps how many events they have seen. Looked up only by what
+# needs it: --add is run by system services, which have no HOME.
+find_state() {
+  state=${XDG_STATE_HOME:-$HOME/.local/state}/syswatch
 }
 
 # How many of the $1 events are seen.
@@ -72,6 +77,7 @@ $body"
 
 case "${1-}" in
   '')
+    find_state
     t=$(total)
     s=$(seen "$t")
     lines "$s" "$t"
@@ -81,10 +87,12 @@ case "${1-}" in
     tr '\t' ' ' < "$events"
     ;;
   --count)
+    find_state
     t=$(total 2> /dev/null) || t=0
     echo "$((t - $(seen "$t")))"
     ;;
   --notify)
+    find_state
     # The last line that is there starts the first look, the ones that come
     # the next ones.
     tail -n 1 -F "$events" | while IFS= read -r _; do
