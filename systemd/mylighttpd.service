@@ -3,10 +3,46 @@ Description=Lighttpd Web Server
 After=syslog.target network.target
 
 [Service]
-PrivateTmp=true
 ExecStart=/usr/bin/lighttpd-angel -D -f /etc/lighttpd/mylighttpd.conf
 ExecReload=/bin/kill -HUP $MAINPID
 KillSignal=SIGINT
+
+# Never root: started as the user the configuration would change to, with
+# only the capability to bind port 80
+User=http
+Group=http
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+
+# Writes its log and the graphs of rrdcgi, the rest is read-only
+ProtectSystem=strict
+ReadWritePaths=/var/log/lighttpd /srv/myhttp/sensord
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+# Serves this machine only
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+KeyringMode=private
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 
 [Install]
 WantedBy=multi-user.target
