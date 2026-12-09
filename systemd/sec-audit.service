@@ -3,8 +3,34 @@ Description=sec daemon for auditd
 
 [Service]
 ExecStart=/usr/bin/sec --input=/var/log/audit/audit.log --conf=/etc/sec.d/audit.sec --debug=4 --syslog=local0
-SystemCallArchitectures=native
+
+# Root, to read the log and to write the events, but with none of the
+# privileges of root and nothing else to write to
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/syswatch
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
 RestrictAddressFamilies=AF_UNIX
+
+KeyringMode=private
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 
 [Install]
 WantedBy=multi-user.target

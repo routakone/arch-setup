@@ -4,11 +4,37 @@ After=basic.target
 
 [Service]
 ExecStart=/usr/lib/arch-setup/secwarn.sh
-SystemCallArchitectures=native
-RestrictAddressFamilies=AF_UNIX
 StateDirectory=sec-journal-warn
 # sec exits cleanly when journalctl goes away and its input ends
 Restart=always
+
+# Root, to read the log and to write the events, but with none of the
+# privileges of root and nothing else to write to
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/syswatch
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+
+KeyringMode=private
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 
 [Install]
 WantedBy=multi-user.target
