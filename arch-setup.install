@@ -11,9 +11,14 @@ For full operation:
   systemctl enable --now sec-journal.service sec-journal-warn.service sec-audit.service
   systemctl --global enable syswatch.service # notifications of what sec finds
 
-  systemctl enable --now ras-mc-ctl.service rasdaemon.service
+  systemctl enable --now rasdaemon.service
 
   etckeeper init
+
+To have the memory errors name the slots as the mainboard has them printed,
+when "ras-mc-ctl dimm --print-labels" knows the board. On other boards the
+service fails:
+  systemctl enable --now ras-mc-ctl.service
 
 To hide the processes of other users in /proc, enable this and reboot:
   systemctl enable proc-hidepid.service
